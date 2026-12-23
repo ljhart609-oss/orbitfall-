@@ -24,14 +24,53 @@ html,body{margin:0;height:100%;background:#040a16;color:#e4f3ff;overflow:hidden;
 #track{width:min(300px,70vw);height:6px;background:#0f2239;border:1px solid #33698a}
 #fill{height:100%;width:0;background:#7fe6fa}
 #say{min-height:1.4em;margin:0;color:#9db6d0;font-size:15px;text-align:center;padding:0 24px;max-width:460px;line-height:1.4}
+#card{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,3,8,.7);z-index:5}
+#card.on{display:flex}
+#card div{box-sizing:border-box;width:min(420px,92vw);padding:18px;background:#081424;border:1px solid #7fe6fa;display:grid;gap:12px}
+#card h2{margin:0;font-size:18px;color:#7fe6fa}
+#card p{margin:0;color:#9db6d0;font-size:15px;line-height:1.4}
+#card textarea{box-sizing:border-box;width:100%;height:84px;resize:none;font:14px ui-monospace,monospace;background:#040a16;color:#e4f3ff;border:1px solid #33698a;padding:8px;touch-action:auto;-webkit-user-select:text;user-select:text}
+#card button{min-height:46px;font:600 16px ui-sans-serif,system-ui,sans-serif;background:#0f2239;color:#e4f3ff;border:1px solid #33698a}
+#card button.hot{background:#205372;border-color:#7fe6fa}
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Your browser does not support the canvas element.</canvas>
 <div id="boot"><h1>ORBITFALL<span>FRONTIERS</span></h1><div id="track"><div id="fill"></div></div><p id="say" role="status">Loading</p></div>
+<div id="card" role="dialog" aria-modal="true"><div><h2 id="cardTitle"></h2><p id="cardText"></p><textarea id="cardBox" aria-label="Fleet link" autocomplete="off" spellcheck="false"></textarea><button class="hot" id="cardGo"></button><button id="cardNo">Close</button></div></div>
+<script>
+// Render at most two device pixels per CSS pixel. Phones report three or more,
+// which more than doubles the work for a difference nobody can see.
+const realRatio = window.devicePixelRatio || 1;
+try { Object.defineProperty(window, 'devicePixelRatio', {configurable: true, get: () => Math.min(realRatio, 2)}); } catch (e) {}
+// Sharing and pasting need a real tap on the page, so these two cards live here
+// and not inside the game canvas.
+(() => {
+	const $ = id => document.getElementById(id), card = $('card'), box = $('cardBox'), go = $('cardGo');
+	const close = () => { card.classList.remove('on'); box.blur(); $('canvas').focus(); };
+	const open = (title, text, value, label, action) => { $('cardTitle').textContent = title; $('cardText').textContent = text; box.value = value; go.textContent = label; go.onclick = action; card.classList.add('on'); };
+	$('cardNo').onclick = close;
+	for (const kind of ['keydown', 'keyup', 'keypress']) card.addEventListener(kind, e => { e.stopPropagation(); if (kind === 'keydown' && e.key === 'Escape') close(); });
+	window.orbitfallShare = code => {
+		const link = location.origin + location.pathname + '#duel=' + code;
+		open('Send your fleet', 'Anyone with this link can fight your fleet.', link, navigator.share ? 'Share link' : 'Copy link', async () => {
+			try {
+				if (navigator.share) await navigator.share({title: 'Orbitfall Frontiers', text: 'Beat my fleet in Orbitfall Frontiers', url: link});
+				else { await navigator.clipboard.writeText(link); go.textContent = 'Copied'; return; }
+				close();
+			} catch (e) { if (e && e.name === 'AbortError') return; box.focus(); box.select(); $('cardText').textContent = 'Copy the selected link and send it to a friend.'; }
+		});
+	};
+	window.orbitfallAsk = () => {
+		open('Fight a friend', 'Paste the link or code your friend sent you.', '', 'Load fleet', () => { const text = box.value; close(); if (window.orbitfallReceive) window.orbitfallReceive(text); });
+		setTimeout(() => box.focus(), 50);
+	};
+	addEventListener('hashchange', () => { if (location.hash.includes('duel=') && window.orbitfallReceive) window.orbitfallReceive(location.hash); });
+})();
+</script>
 <script src="index.js"></script>
 <script>
-const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7895748,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8038444,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), say = document.getElementById('say');
 function fail(text){ boot.classList.remove('done'); say.textContent = text; document.getElementById('track').style.display = 'none'; }
 document.addEventListener('contextmenu', e => e.preventDefault());
