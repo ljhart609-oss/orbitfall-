@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:#040a16;color:#e4f3ff;overflow:hidden;
 <div id="boot"><h1>ORBITFALL<span>FRONTIERS</span></h1><div id="track"><div id="fill"></div></div><p id="say" role="status">Loading</p></div>
 <script src="index.js"></script>
 <script>
-const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7895508,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7895748,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), say = document.getElementById('say');
 function fail(text){ boot.classList.remove('done'); say.textContent = text; document.getElementById('track').style.display = 'none'; }
 document.addEventListener('contextmenu', e => e.preventDefault());
