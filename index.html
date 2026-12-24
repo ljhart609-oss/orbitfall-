@@ -52,7 +52,7 @@ try { Object.defineProperty(window, 'devicePixelRatio', {configurable: true, get
 	$('cardNo').onclick = close;
 	for (const kind of ['keydown', 'keyup', 'keypress']) card.addEventListener(kind, e => { e.stopPropagation(); if (kind === 'keydown' && e.key === 'Escape') close(); });
 	window.orbitfallShare = code => {
-		const link = location.origin + location.pathname + '#duel=' + code;
+		const link = (window.ORBITFALL_LINK || location.origin + location.pathname) + '#duel-' + code;
 		open('Send your fleet', 'Anyone with this link can fight your fleet.', link, navigator.share ? 'Share link' : 'Copy link', async () => {
 			try {
 				if (navigator.share) await navigator.share({title: 'Orbitfall Frontiers', text: 'Beat my fleet in Orbitfall Frontiers', url: link});
@@ -65,12 +65,12 @@ try { Object.defineProperty(window, 'devicePixelRatio', {configurable: true, get
 		open('Fight a friend', 'Paste the link or code your friend sent you.', '', 'Load fleet', () => { const text = box.value; close(); if (window.orbitfallReceive) window.orbitfallReceive(text); });
 		setTimeout(() => box.focus(), 50);
 	};
-	addEventListener('hashchange', () => { if (location.hash.includes('duel=') && window.orbitfallReceive) window.orbitfallReceive(location.hash); });
+	addEventListener('hashchange', () => { if (location.hash.includes('duel-') && window.orbitfallReceive) window.orbitfallReceive(location.hash); });
 })();
 </script>
 <script src="index.js"></script>
 <script>
-const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8038444,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4580860,"index.wasm":20796962},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), say = document.getElementById('say');
 function fail(text){ boot.classList.remove('done'); say.textContent = text; document.getElementById('track').style.display = 'none'; }
 document.addEventListener('contextmenu', e => e.preventDefault());
